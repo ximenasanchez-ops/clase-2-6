@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Clase 2.6</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Los inviernos de la IA</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #29abe2;
+    --celeste: #c5e8fd;
+    --marino: #132c4f;
+    --blanco: #fcfdfe;
+    --azul-suave: #e8f6fe;
+    --texto: #3a5070;
+    --azul-medio: #1a7eb8;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--blanco); color: var(--marino); }
+
+  .slides-wrapper { width: 100%; height: 100vh; overflow: hidden; }
+  .slides-track { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.77,0,0.175,1); }
+  .slide { min-width: 100%; height: 100%; overflow-y: auto; }
+  .slide-inner {
+    min-height: calc(100% - 60px);
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 3.5rem 3rem 5.5rem;
+    max-width: 860px; margin: 0 auto; width: 100%;
+  }
+
+  /* NAV */
+  .nav-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--blanco); border-top: 1.5px solid var(--celeste);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.9rem 2rem; z-index: 100; gap: 1rem;
+  }
+  .nav-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--blanco); border: 1.5px solid var(--celeste);
+    color: var(--marino); font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem; font-weight: 600; padding: 9px 22px;
+    border-radius: 100px; cursor: pointer; transition: all 0.2s;
+    min-width: 110px; justify-content: center;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-center { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  .slide-title-nav { font-size: 0.78rem; font-weight: 600; color: var(--azul); text-align: center; }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--celeste); cursor: pointer; border: none; padding: 0; transition: all 0.25s; }
+  .dot.active { background: var(--azul); width: 22px; border-radius: 100px; }
+  .prog-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--azul); z-index: 200; transition: width 0.4s ease; }
+
+  /* TIPOGRAFÍA */
+  .slide-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--azul); margin-bottom: 1.25rem;
+  }
+  .slide-label::before { content: ''; width: 28px; height: 2px; background: var(--azul); border-radius: 2px; display: block; }
+  .slide-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.9rem, 4vw, 2.9rem);
+    color: var(--marino); line-height: 1.15; margin-bottom: 1.4rem;
+  }
+  .slide-title em { color: var(--azul); font-style: italic; }
+  .body-text { font-size: 1.05rem; line-height: 1.85; color: var(--texto); margin-bottom: 1.2rem; }
+  .body-text strong { color: var(--marino); font-weight: 600; }
+
+  /* ===== PORTADA ===== */
+  .s0 { background: var(--azul-suave); }
+  .portada-tag {
+    display: inline-block; background: var(--celeste); color: var(--azul-medio);
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 6px 18px; border-radius: 100px; border: 1px solid rgba(41,171,226,0.3); margin-bottom: 2rem;
+  }
+  .portada-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    color: var(--marino); line-height: 1.08; margin-bottom: 1.5rem;
+  }
+  .portada-title em { color: var(--azul); font-style: italic; }
+  .portada-sub { font-size: 1.05rem; color: var(--texto); max-width: 560px; line-height: 1.75; margin-bottom: 2.5rem; }
+  .portada-toc { display: flex; flex-direction: column; gap: 10px; }
+  .toc-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--blanco); border: 1.5px solid var(--celeste);
+    border-radius: 12px; padding: 0.75rem 1.1rem;
+    cursor: pointer; transition: all 0.2s; text-align: left;
+  }
+  .toc-item:hover { border-color: var(--azul); background: var(--celeste); }
+  .toc-num {
+    font-size: 0.68rem; font-weight: 700; color: var(--azul-medio);
+    background: var(--celeste); min-width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s;
+  }
+  .toc-item:hover .toc-num { background: var(--azul); color: #fff; }
+  .toc-text { font-size: 0.88rem; font-weight: 500; color: var(--marino); }
+
+  /* ===== SLIDE 1: QUÉ SON LOS INVIERNOS ===== */
+  .s1 { background: var(--blanco); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 0.5rem; }
+  @media(max-width:580px){ .two-col { grid-template-columns: 1fr; } }
+  .info-card {
+    background: var(--azul-suave); border: 1.5px solid var(--celeste);
+    border-radius: 16px; padding: 1.25rem; transition: border-color 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .info-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--azul); transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+  }
+  .info-card:hover { border-color: var(--azul); }
+  .info-card:hover::before { transform: scaleX(1); }
+  .info-card-icon { font-size: 1.6rem; margin-bottom: 0.6rem; }
+  .info-card-title { font-family: 'DM Serif Display', serif; font-size: 1.05rem; color: var(--marino); margin-bottom: 0.4rem; }
+  .info-card-text { font-size: 0.88rem; line-height: 1.65; color: var(--texto); }
+
+  /* ===== SLIDE 2: LIMITACIONES ===== */
+  .s2 { background: var(--azul-suave); }
+  .limit-list { display: flex; flex-direction: column; gap: 12px; margin: 1rem 0; }
+  .limit-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: var(--blanco); border: 1.5px solid var(--celeste);
+    border-radius: 14px; padding: 1rem 1.25rem; transition: all 0.2s;
+  }
+  .limit-item:hover { border-color: var(--azul); }
+  .limit-bullet {
+    width: 30px; height: 30px; flex-shrink: 0;
+    background: var(--celeste); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 0.95rem;
+  }
+  .limit-text { font-size: 0.95rem; line-height: 1.65; color: var(--texto); padding-top: 4px; }
+  .limit-text strong { color: var(--marino); }
+  .collapse-note {
+    background: var(--blanco); border: 1.5px solid var(--celeste);
+    border-radius: 14px; padding: 1rem 1.25rem;
+    display: flex; gap: 12px; align-items: flex-start; margin-top: 0.5rem;
+  }
+  .collapse-note-icon { font-size: 1.2rem; flex-shrink: 0; }
+  .collapse-note-text { font-size: 0.9rem; line-height: 1.7; color: var(--texto); }
+
+  /* ===== SLIDE 3: APRENDIZAJES ===== */
+  .s3 { background: var(--blanco); }
+  .pullquote {
+    border-left: 4px solid var(--azul); padding: 1rem 1.5rem;
+    background: var(--azul-suave); border-radius: 0 14px 14px 0;
+    margin: 1.25rem 0;
+  }
+  .pullquote p {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.12rem; color: var(--marino); line-height: 1.5; font-style: italic;
+  }
+  .two-box { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 1rem; }
+  @media(max-width:560px){ .two-box { grid-template-columns: 1fr; } }
+  .box-card {
+    border-radius: 16px; padding: 1.1rem 1.25rem;
+    border: 1.5px solid;
+  }
+  .box-card.ok { background: #edfaf4; border-color: #9de8c5; }
+  .box-card.ko { background: #fef2f2; border-color: #f9bfbf; }
+  .box-card-title { font-weight: 700; font-size: 0.88rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 7px; }
+  .box-card.ok .box-card-title { color: #0a6b45; }
+  .box-card.ko .box-card-title { color: #8b2020; }
+  .box-card-text { font-size: 0.85rem; line-height: 1.65; }
+  .box-card.ok .box-card-text { color: #1a5c3a; }
+  .box-card.ko .box-card-text { color: #7a1c1c; }
+
+  /* ===== SLIDE 4: FORMACIÓN DOCENTE ===== */
+  .s4 { background: var(--azul-suave); }
+  .key-ideas { display: flex; flex-direction: column; gap: 12px; margin-top: 0.5rem; }
+  .key-item {
+    background: var(--blanco); border: 1.5px solid var(--celeste);
+    border-radius: 14px; padding: 1.1rem 1.25rem;
+    display: flex; align-items: flex-start; gap: 14px; transition: all 0.2s;
+  }
+  .key-item:hover { border-color: var(--azul); }
+  .key-bullet {
+    width: 32px; height: 32px; flex-shrink: 0;
+    background: var(--azul-suave); border: 1.5px solid var(--celeste);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    transition: all 0.2s;
+  }
+  .key-item:hover .key-bullet { background: var(--azul); border-color: var(--azul); }
+  .key-title { font-weight: 600; color: var(--marino); font-size: 0.95rem; margin-bottom: 0.25rem; }
+  .key-desc { font-size: 0.88rem; line-height: 1.65; color: var(--texto); }
+
+  /* ===== CIERRE ===== */
+  .s5 { background: var(--blanco); }
+  .s5 .slide-inner { align-items: center; text-align: center; }
+  .cierre-deco { width: 56px; height: 4px; background: var(--azul); border-radius: 2px; margin: 0 auto 2.5rem; }
+  .cierre-quote {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.4rem, 3.2vw, 2.2rem);
+    color: var(--marino); max-width: 680px; line-height: 1.35; margin-bottom: 1.5rem;
+  }
+  .cierre-quote em { color: var(--azul); font-style: italic; }
+  .cierre-sub { font-size: 1rem; color: var(--texto); max-width: 480px; line-height: 1.75; margin-bottom: 2.5rem; }
+  .cierre-restart {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--azul-suave); border: 1.5px solid var(--celeste);
+    color: var(--marino); font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem; font-weight: 600; padding: 10px 24px;
+    border-radius: 100px; cursor: pointer; transition: all 0.2s;
+  }
+  .cierre-restart:hover { background: var(--azul); border-color: var(--azul); color: #fff; }
+
+  @media(max-width:640px){
+    .slide-inner { padding: 2rem 1.5rem 5rem; }
+    .nav-bar { padding: 0.75rem 1rem; }
+    .nav-btn { min-width: 80px; padding: 8px 14px; font-size: 0.8rem; }
+    .slide-title-nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="prog-bar" id="progBar"></div>
+
+<div class="slides-wrapper">
+<div class="slides-track" id="slidesTrack">
+
+<!-- PORTADA -->
+<div class="slide s0">
+  <div class="slide-inner">
+    <div class="portada-tag">Módulo de Lectura</div>
+    <h1 class="portada-title">Los <em>inviernos</em> de la inteligencia artificial: límites, crisis y aprendizajes</h1>
+    <p class="portada-sub">La historia de la IA no fue lineal ni siempre exitosa. Conocer sus períodos de crisis permite construir una mirada más crítica y equilibrada frente al entusiasmo tecnológico actual.</p>
+    <div class="portada-toc">
+      <button class="toc-item" onclick="goTo(1)"><span class="toc-num">1</span><span class="toc-text">¿Qué son los inviernos de la IA?</span></button>
+      <button class="toc-item" onclick="goTo(2)"><span class="toc-num">2</span><span class="toc-text">Las limitaciones que provocaron las crisis</span></button>
+      <button class="toc-item" onclick="goTo(3)"><span class="toc-num">3</span><span class="toc-text">Aprendizajes para el presente</span></button>
+      <button class="toc-item" onclick="goTo(4)"><span class="toc-num">4</span><span class="toc-text">Una perspectiva para la formación docente</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 1: QUÉ SON -->
+<div class="slide s1">
+  <div class="slide-inner">
+    <div class="slide-label">Capítulo 1</div>
+    <h2 class="slide-title">¿Qué son los <em>inviernos</em> de la inteligencia artificial?</h2>
+    <p class="body-text">A lo largo del tiempo existieron períodos en los que disminuyeron el financiamiento, las expectativas y el interés por el desarrollo de estas tecnologías. Se los conoce como <strong>"inviernos de la inteligencia artificial"</strong>.</p>
+    <p class="body-text">Ocurrieron principalmente porque muchas promesas realizadas por investigadores y empresas resultaban exageradas frente a las posibilidades técnicas reales de la época. Cuando los resultados no coincidían con las expectativas, gobiernos y empresas redujeron drásticamente sus inversiones.</p>
+    <div class="two-col">
+      <div class="info-card">
+        <div class="info-card-icon">🌡️</div>
+        <div class="info-card-title">Un período de enfriamiento</div>
+        <div class="info-card-text">La metáfora del "invierno" describe momentos de paralización: menos financiamiento, equipos disueltos, proyectos abandonados y pérdida de credibilidad pública del campo.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">📣</div>
+        <div class="info-card-title">El problema de las promesas exageradas</div>
+        <div class="info-card-text">Muchos científicos creían posible desarrollar rápidamente máquinas con capacidades similares a las humanas. El entusiasmo superaba con creces las posibilidades técnicas reales.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">📉</div>
+        <div class="info-card-title">Caída del financiamiento</div>
+        <div class="info-card-text">Ante resultados que no cumplían lo prometido, los gobiernos y las empresas cortaron fondos. Sin inversión, la investigación se detuvo o quedó muy reducida.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">🔄</div>
+        <div class="info-card-title">Un ciclo que se repitió</div>
+        <div class="info-card-text">El fenómeno no ocurrió una sola vez. Los inviernos se alternaron con períodos de auge, lo que evidencia que el desarrollo tecnológico avanza en medio de tensiones y discontinuidades.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: LIMITACIONES -->
+<div class="slide s2">
+  <div class="slide-inner">
+    <div class="slide-label">Capítulo 2</div>
+    <h2 class="slide-title">Las <em>limitaciones</em> que provocaron las crisis</h2>
+    <p class="body-text">Durante las primeras décadas de investigación, los obstáculos técnicos eran enormes. Las máquinas tenían dificultades para resolver problemas complejos del mundo real, muy lejos de las expectativas generadas.</p>
+    <div class="limit-list">
+      <div class="limit-item">
+        <div class="limit-bullet">⚡</div>
+        <div class="limit-text"><strong>Poca capacidad de procesamiento.</strong> Las computadoras de la época no podían manejar la cantidad de cálculos que los modelos de IA requerían, lo que hacía imposible escalar los sistemas.</div>
+      </div>
+      <div class="limit-item">
+        <div class="limit-bullet">📂</div>
+        <div class="limit-text"><strong>Falta de datos digitales.</strong> Los algoritmos necesitan enormes volúmenes de información para aprender. En ese momento, prácticamente no existían bases de datos digitales accesibles.</div>
+      </div>
+      <div class="limit-item">
+        <div class="limit-bullet">🧩</div>
+        <div class="limit-text"><strong>Programas muy limitados.</strong> Los sistemas podían resolver solo problemas muy acotados y específicos. Cualquier variación pequeña los hacía fallar por completo.</div>
+      </div>
+      <div class="limit-item">
+        <div class="limit-bullet">🌍</div>
+        <div class="limit-text"><strong>Dificultad con el mundo real.</strong> Los problemas cotidianos son complejos, ambiguos y cambiantes. Las máquinas de entonces no podían adaptarse a esa complejidad.</div>
+      </div>
+    </div>
+    <div class="collapse-note">
+      <div class="collapse-note-icon">💡</div>
+      <div class="collapse-note-text">Estos "inviernos" permiten comprender que el desarrollo tecnológico no ocurre de manera continua ni inevitable. <strong>Las tecnologías avanzan en medio de tensiones, limitaciones y disputas económicas.</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: APRENDIZAJES -->
+<div class="slide s3">
+  <div class="slide-inner">
+    <div class="slide-label">Capítulo 3</div>
+    <h2 class="slide-title">Aprendizajes para <em>el presente</em></h2>
+    <p class="body-text">Analizar estos períodos resulta especialmente importante hoy, porque nuevamente existe un enorme entusiasmo alrededor de las inteligencias artificiales generativas. Muchas veces aparecen discursos que las presentan como soluciones automáticas para todos los problemas educativos o sociales.</p>
+    <div class="pullquote">
+      <p>La historia permite construir una mirada más crítica y equilibrada. Esto no significa rechazar las tecnologías, sino comprender que toda innovación posee límites, riesgos y consecuencias sociales.</p>
+    </div>
+    <p class="body-text">Las herramientas de IA generativa actuales generan enormes posibilidades creativas y educativas. Sin embargo, también pueden utilizarse para manipular información, producir desinformación o amplificar situaciones de violencia digital.</p>
+    <div class="two-box">
+      <div class="box-card ok">
+        <div class="box-card-title">✅ Posibilidades</div>
+        <div class="box-card-text">Creación de contenido, personalización del aprendizaje, acceso al conocimiento, apoyo en tareas complejas y exploración creativa en contextos educativos.</div>
+      </div>
+      <div class="box-card ko">
+        <div class="box-card-title">⚠️ Riesgos</div>
+        <div class="box-card-text">Manipulación de información, producción de desinformación, amplificación de violencia digital y reproducción de sesgos culturales y sociales presentes en los datos.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: FORMACIÓN DOCENTE -->
+<div class="slide s4">
+  <div class="slide-inner">
+    <div class="slide-label">Capítulo 4</div>
+    <h2 class="slide-title">Una perspectiva para la <em>formación docente</em></h2>
+    <p class="body-text">Resulta fundamental evitar tanto el rechazo absoluto como el entusiasmo acrítico frente a las tecnologías. La formación docente necesita promover perspectivas capaces de analizar las posibilidades de la IA sin perder de vista sus impactos éticos, culturales y políticos.</p>
+    <div class="key-ideas">
+      <div class="key-item">
+        <div class="key-bullet">⚖️</div>
+        <div class="key-body">
+          <div class="key-title">Ni rechazo ni entusiasmo acrítico</div>
+          <div class="key-desc">Ambos extremos impiden comprender la tecnología tal como es. La postura más fértil pedagógicamente es la que combina apertura con capacidad crítica.</div>
+        </div>
+      </div>
+      <div class="key-item">
+        <div class="key-bullet">🧭</div>
+        <div class="key-body">
+          <div class="key-title">Analizar posibilidades e impactos éticos</div>
+          <div class="key-desc">Cada herramienta de IA tiene condiciones de uso, limitaciones y consecuencias. La mirada docente debe poder evaluar todo eso en contextos concretos de enseñanza.</div>
+        </div>
+      </div>
+      <div class="key-item">
+        <div class="key-bullet">📚</div>
+        <div class="key-body">
+          <div class="key-title">La historia como herramienta pedagógica</div>
+          <div class="key-desc">Conocer los inviernos de la IA ayuda a relativizar los discursos que presentan cada nueva tecnología como una revolución inevitable y definitiva. La perspectiva histórica es antídoto contra el determinismo tecnológico.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CIERRE -->
+<div class="slide s5">
+  <div class="slide-inner">
+    <div class="cierre-deco"></div>
+    <p class="cierre-quote">La formación docente necesita promover perspectivas capaces de analizar las posibilidades de la inteligencia artificial sin perder de vista sus <em>impactos éticos, culturales y políticos</em>.</p>
+    <p class="cierre-sub">Conocer los límites y las crisis del pasado es la mejor preparación para habitar el presente tecnológico con criterio, responsabilidad y autonomía de pensamiento.</p>
+    <button class="cierre-restart" onclick="goTo(0)">↩ Volver al inicio</button>
+  </div>
+</div>
+
+</div>
+</div>
+
+<nav class="nav-bar">
+  <button class="nav-btn" id="btnPrev" onclick="prevSlide()" disabled><span>←</span> Anterior</button>
+  <div class="nav-center">
+    <div class="slide-title-nav" id="navTitle">Portada</div>
+    <div class="dots" id="dotsContainer"></div>
+  </div>
+  <button class="nav-btn" id="btnNext" onclick="nextSlide()">Siguiente <span>→</span></button>
+</nav>
+
+<script>
+const TITLES = ['Portada', '¿Qué son los inviernos?', 'Las limitaciones', 'Aprendizajes', 'Formación docente', 'Cierre'];
+const track = document.getElementById('slidesTrack');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const navTitle = document.getElementById('navTitle');
+const dotsContainer = document.getElementById('dotsContainer');
+const progBar = document.getElementById('progBar');
+let current = 0;
+const total = TITLES.length;
+
+TITLES.forEach((_, i) => {
+  const d = document.createElement('button');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsContainer.appendChild(d);
+});
+
+function updateUI() {
+  track.style.transform = `translateX(-${current * 100}%)`;
+  btnPrev.disabled = current === 0;
+  btnNext.disabled = current === total - 1;
+  navTitle.textContent = TITLES[current];
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+  progBar.style.width = ((current / (total - 1)) * 100) + '%';
+  document.querySelectorAll('.slide')[current].scrollTop = 0;
+}
+function goTo(n) { current = Math.max(0, Math.min(total - 1, n)); updateUI(); }
+function nextSlide() { goTo(current + 1); }
+function prevSlide() { goTo(current - 1); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevSlide();
+});
+updateUI();
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
